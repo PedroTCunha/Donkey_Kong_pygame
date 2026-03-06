@@ -8,8 +8,7 @@ from utils.constants import *
 
 os.environ['SDL_VIDEO_CENTERED'] = '1'  # call before pygame.init()
 pygame.init()
-screen_width, screen_height = 1920, 1080
-window_width, window_height = screen_width - 800, screen_height - 150
+window_width, window_height = SCREEN_WIDTH - 800, SCREEN_HEIGHT - 150
 
 timer = pygame.time.Clock()
 
@@ -36,7 +35,17 @@ row4_top = row4_y - 8 * slope
 row3_top = row3_y - 8 * slope
 row2_top = row2_y - 8 * slope
 row1_top = start_y - 5 * slope
+
+fireball_trigger = False
 active_level = 0
+counter = 0
+score = 0
+high_score = 0
+lives = 5
+bonus = 6000
+first_fireball_trigger = False
+victory = False
+reset_game = False
 
 levels = [{'bridges': [(1, start_y, 15), (16, start_y - slope, 3),
                        (19, start_y - 2 * slope, 3), (22, start_y - 3 * slope, 3),
@@ -96,6 +105,8 @@ def draw_screen():
     return platforms, climbers
 
 
+player = Player(250, window_height - 130)
+
 run = True
 while run:
     screen.fill("black")
@@ -103,9 +114,27 @@ while run:
 
     plats, lads = draw_screen()
 
+    player.update(plats)
+    player.draw(screen, section_height)
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_RIGHT and not player.climbing:
+                player.x_change = 1
+                player.dir = 1
+            if event.key == pygame.K_LEFT and not player.climbing:
+                player.x_change = -1
+                player.dir = -1
+            if event.key == pygame.K_SPACE and player.landed:
+                player.landed = False
+                player.y_change = -6
+        if event.type == pygame.KEYUP:
+            if event.key == pygame.K_RIGHT:
+                player.x_change = 0
+            if event.key == pygame.K_LEFT:
+                player.x_change = 0
 
     pygame.display.flip()
 pygame.quit()
